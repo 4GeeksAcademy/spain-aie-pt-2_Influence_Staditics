@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Inicio con Tailwind CSS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
+    <link rel="stylesheet" href="path/to/your/charts.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+  <header class="w-full bg-[#181f32] py-6 flex justify-center">
+    <h1 class="text-3xl font-extrabold text-center text-white drop-shadow-lg rounded-2xl w-full max-w-2xl">Dashboard Productos</h1>
+  </header>
+  <nav class="bg-[#1a2234] border-b border-[#232c41] w-full">
+    <div class="mx-auto w-full max-w-[430px] px-2 sm:px-4 flex flex-col hidden sm:flex">
+      <div class="nav-bottom-inner w-full">
+        <div class="flex h-16 items-center justify-center w-full">
+          <div class="w-full flex flex-col items-center">
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+              <button id="btn-kpi" onclick="showSection('kpi')" class="flex-1 rounded-md bg-gray-950/50 px-4 py-3 text-base font-medium text-white text-center">KPI</button>
+              <button id="btn-drivers" onclick="showSection('drivers')" class="flex-1 rounded-md px-4 py-3 text-base font-medium text-gray-300 hover:bg-white/5 hover:text-white text-center">Drivers</button>
+              <button id="btn-operacionales" onclick="showSection('operacionales')" class="flex-1 rounded-md px-4 py-3 text-base font-medium text-gray-300 hover:bg-white/5 hover:text-white text-center">D.Operacionales</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <nav id="bottom-navbar" class="fixed bottom-0 left-0 w-screen z-[100] bg-[#1a2234] border-t border-[#232c41] rounded-none flex justify-center shadow-[0_-2px_12px_0_rgba(0,0,0,0.18)] hidden" aria-label="Navegación inferior">
+    <div class="w-full max-w-[430px] flex justify-center">
+      <button id="btn-kpi-bottom" onclick="showSection('kpi')" class="flex-1 rounded-md px-4 py-3 text-base font-medium text-white text-center" aria-current="false">KPI</button>
+      <button id="btn-drivers-bottom" onclick="showSection('drivers')" class="flex-1 rounded-md px-4 py-3 text-base font-medium text-gray-300 hover:bg-white/5 hover:text-white text-center" aria-current="false">Drivers</button>
+      <button id="btn-operacionales-bottom" onclick="showSection('operacionales')" class="flex-1 rounded-md px-4 py-3 text-base font-medium text-gray-300 hover:bg-white/5 hover:text-white text-center" aria-current="false">D.Operacionales</button>
+    </div>
+  </nav>
+  <main class="min-h-screen bg-[#111827] flex flex-col mb-[80px] sm:mb-0">
+    <section id="section-kpi" class="rounded-2xl border border-[#232c41] bg-[#181f32] flex-1 w-full min-h-[calc(100vh-112px)] min-w-0 flex flex-col items-center justify-center pt-0 px-4 pb-4">
+        <h2 class="text-xl font-bold text-white mb-4">Sección KPI</h2>
+        <div class="w-full max-w-md space-y-2">
+          <!-- Botón para mostrar/ocultar Resumen General -->
+          <button onclick="toggleKpi('resumen')" class="w-full text-center px-4 py-2 bg-sky-200 text-sky-900 font-bold rounded-2xl shadow hover:bg-sky-300 focus:outline-none mb-2">Resumen</button>
+          <div id="kpi-resumen" class="hidden bg-sky-200 text-sky-900 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-xl font-bold mb-3">Resumen General de KPIs</h3>
+            <ul class="list-disc pl-5 space-y-2 text-base">
+              <li><b>Volumen:</b> El Producto A lidera en ventas y usuarios activos, seguido por el B y C. La mayoría de impresiones y registros provienen del Producto A, lo que sugiere mayor interés y alcance.</li>
+              <li><b>Ingresos:</b> Instagram genera la mayor comisión y ventas, pero el precio medio es más alto en Producto B. El MRR es mayor en Instagram, mostrando mejor retención de suscriptores.</li>
+              <li><b>Engagement:</b> Instagram tiene la mejor tasa de engagement e interacciones, aunque la tasa de conversión es similar en todas las plataformas.</li>
+              <li><b>Retención:</b> La permanencia es mayor en Instagram, pero el churn es más bajo en TikTok. La tasa de compleción es más alta en Instagram.</li>
+              <li><b>Rendimiento:</b> Instagram lidera en conversiones y CTR, aunque la tasa de conversión es pareja entre plataformas.</li>
+              <li><b>Satisfacción:</b> El NPS y CSAT son más altos en Instagram, lo que indica mayor lealtad y satisfacción de los usuarios.</li>
+              <li><b>Eficiencia:</b> Instagram tiene el menor coste por resultado y mayor margen, mientras que YouTube es menos eficiente en ambos aspectos.</li>
+            </ul>
+          </div>
+          <button onclick="toggleKpi('volumen')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Volumen</button>
+          <div id="kpi-volumen" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Volumen por Producto</h3>
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Producto</th><th>Ventas</th><th>Inscripciones</th><th>Usuarios activos</th><th>Impresiones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Producto A</td><td>15</td><td>6</td><td>60</td><td>3,200</td></tr>
+                <tr><td>Producto B</td><td>10</td><td>3</td><td>40</td><td>2,100</td></tr>
+                <tr><td>Producto C</td><td>8</td><td>2</td><td>30</td><td>1,400</td></tr>
+              </tbody>
+            </table>
+            <div id="volumenChartApex" class="w-full flex flex-col items-center mb-2" style="min-height: 260px;"></div>
+            <div id="volumenPieApex" class="w-full flex flex-col items-center" style="min-height: 220px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsVolumen = {
+                  chart: { type: 'area', height: 240, toolbar: { show: false } },
+                  series: [
+                    { name: 'Ventas', data: [15, 10, 8] },
+                    { name: 'Inscripciones', data: [6, 3, 2] }
+                  ],
+                  xaxis: { categories: ['Curso de Marketing Digital', 'Suscripción Premium', 'Webinar de Estrategia'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa', '#fbbf24'],
+                  dataLabels: { enabled: true },
+                  fill: { type: 'gradient', gradient: { shade: 'dark', type: 'vertical', shadeIntensity: 0.5, gradientToColors: ['#60a5fa', '#fbbf24'], inverseColors: true, opacityFrom: 0.7, opacityTo: 0.2 } },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } }
+                };
+                var chartVolumen = new ApexCharts(document.querySelector('#volumenChartApex'), optionsVolumen);
+                chartVolumen.render();
+                var optionsPie = {
+                  chart: { type: 'donut', height: 200 },
+                  series: [15, 10, 8],
+                  labels: ['Curso de Marketing Digital', 'Suscripción Premium', 'Webinar de Estrategia'],
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  legend: { labels: { colors: '#fff' } },
+                  dataLabels: { enabled: true },
+                  plotOptions: { pie: { donut: { labels: { show: true, total: { show: true, label: 'Total' } } } } }
+                };
+                var chartPie = new ApexCharts(document.querySelector('#volumenPieApex'), optionsPie);
+                chartPie.render();
+              }, 300);
+            </script>
+          </div>
+          <button onclick="toggleKpi('ingresos')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Ingresos</button>
+          <div id="kpi-ingresos" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Ingresos por Plataforma</h3>
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Comisiones (€)</th><th>Ventas</th><th>MRR (€)</th><th>Precio medio (€)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>255</td><td>34</td><td>90</td><td>75</td></tr>
+                <tr><td>TikTok</td><td>194</td><td>27</td><td>60</td><td>72</td></tr>
+                <tr><td>YouTube</td><td>133</td><td>19</td><td>40</td><td>70</td></tr>
+              </tbody>
+            </table>
+            <div id="ingresosBarApex" class="w-full flex flex-col items-center mb-2" style="min-height: 240px;"></div>
+            <div id="ingresosStackedApex" class="w-full flex flex-col items-center" style="min-height: 220px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsIngresos = {
+                  chart: { type: 'bar', height: 220, toolbar: { show: false } },
+                  series: [
+                    { name: 'Comisiones', data: [255, 194, 133] },
+                    { name: 'MRR', data: [90, 60, 40] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#fbbf24', '#60a5fa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartIngresos = new ApexCharts(document.querySelector('#ingresosBarApex'), optionsIngresos);
+                chartIngresos.render();
+                var optionsStacked = {
+                  chart: { type: 'bar', height: 200, stacked: true, toolbar: { show: false } },
+                  series: [
+                    { name: 'Instagram', data: [255,34,90,75] },
+                    { name: 'TikTok', data: [194,27,60,72] },
+                    { name: 'YouTube', data: [133,19,40,70] }
+                  ],
+                  xaxis: { categories: ['Comisiones','Ventas','MRR','Precio medio'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartStacked = new ApexCharts(document.querySelector('#ingresosStackedApex'), optionsStacked);
+                chartStacked.render();
+              }, 300);
+            </script>
+          </div>
+          <button onclick="toggleKpi('engagement')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Engagement</button>
+          <div id="kpi-engagement" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Engagement por Plataforma</h3>
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Engagement (%)</th><th>Interacciones</th><th>Conversión (%)</th><th>Comentarios</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>4.2</td><td>510</td><td>2.1</td><td>120</td></tr>
+                <tr><td>TikTok</td><td>3.8</td><td>390</td><td>1.8</td><td>80</td></tr>
+                <tr><td>YouTube</td><td>2.9</td><td>210</td><td>1.2</td><td>45</td></tr>
+              </tbody>
+            </table>
+            <div id="engagementBarApex" class="w-full flex flex-col items-center mb-2" style="min-height: 220px;"></div>
+            <div id="engagementPieApex" class="w-full flex flex-col items-center" style="min-height: 180px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsEngagement = {
+                  chart: { type: 'bar', height: 200, toolbar: { show: false } },
+                  series: [
+                    { name: 'Engagement (%)', data: [4.2, 3.8, 2.9] },
+                    { name: 'Interacciones', data: [510, 390, 210] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa', '#fbbf24'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartEngagement = new ApexCharts(document.querySelector('#engagementBarApex'), optionsEngagement);
+                chartEngagement.render();
+                var optionsPie = {
+                  chart: { type: 'pie', height: 160 },
+                  series: [120, 80, 45],
+                  labels: ['Instagram', 'TikTok', 'YouTube'],
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  legend: { labels: { colors: '#fff' } },
+                  dataLabels: { enabled: true }
+                };
+                var chartPie = new ApexCharts(document.querySelector('#engagementPieApex'), optionsPie);
+                chartPie.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleKpi('retencion')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Retención</button>
+          <div id="kpi-retencion" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Retención por Plataforma</h3>
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Churn (%)</th><th>Permanencia (días)</th><th>Compleción (%)</th><th>Reincidencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>8.2</td><td>32</td><td>78</td><td>5</td></tr>
+                <tr><td>TikTok</td><td>10.1</td><td>28</td><td>70</td><td>3</td></tr>
+                <tr><td>YouTube</td><td>12.5</td><td>25</td><td>65</td><td>2</td></tr>
+              </tbody>
+            </table>
+            <div id="retencionLineApex" class="w-full flex flex-col items-center mb-2" style="min-height: 220px;"></div>
+            <div id="retencionBarApex" class="w-full flex flex-col items-center" style="min-height: 180px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsRetencion = {
+                  chart: { type: 'line', height: 200, toolbar: { show: false } },
+                  series: [
+                    { name: 'Permanencia', data: [32, 28, 25] },
+                    { name: 'Compleción', data: [78, 70, 65] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa', '#34d399'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } }
+                };
+                var chartRetencion = new ApexCharts(document.querySelector('#retencionLineApex'), optionsRetencion);
+                chartRetencion.render();
+                var optionsBar = {
+                  chart: { type: 'bar', height: 160, toolbar: { show: false } },
+                  series: [
+                    { name: 'Reincidencia', data: [5, 3, 2] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartBar = new ApexCharts(document.querySelector('#retencionBarApex'), optionsBar);
+                chartBar.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleKpi('rendimiento')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Rendimiento</button>
+          <div id="kpi-rendimiento" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Rendimiento por Plataforma</h3>
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Conversiones</th><th>CTR (%)</th><th>Tasa conversión (%)</th><th>Clicks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>18</td><td>3.2</td><td>2.1</td><td>210</td></tr>
+                <tr><td>TikTok</td><td>13</td><td>2.7</td><td>1.8</td><td>150</td></tr>
+                <tr><td>YouTube</td><td>9</td><td>2.1</td><td>1.2</td><td>90</td></tr>
+              </tbody>
+            </table>
+            <div id="rendimientoBarApex" class="w-full flex flex-col items-center mb-2" style="min-height: 220px;"></div>
+            <div id="rendimientoDoughnutApex" class="w-full flex flex-col items-center" style="min-height: 180px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsRendimiento = {
+                  chart: { type: 'bar', height: 200, toolbar: { show: false } },
+                  series: [
+                    { name: 'Conversiones', data: [18, 13, 9] },
+                    { name: 'Clicks', data: [210, 150, 90] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa', '#fbbf24'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartRendimiento = new ApexCharts(document.querySelector('#rendimientoBarApex'), optionsRendimiento);
+                chartRendimiento.render();
+                var optionsDoughnut = {
+                  chart: { type: 'donut', height: 160 },
+                  series: [3.2, 2.7, 2.1],
+                  labels: ['Instagram', 'TikTok', 'YouTube'],
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  legend: { labels: { colors: '#fff' } },
+                  dataLabels: { enabled: true },
+                  plotOptions: { pie: { donut: { labels: { show: true, total: { show: true, label: 'CTR' } } } } }
+                };
+                var chartDoughnut = new ApexCharts(document.querySelector('#rendimientoDoughnutApex'), optionsDoughnut);
+                chartDoughnut.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleKpi('satisfaccion')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Satisfacción</button>
+          <div id="kpi-satisfaccion" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Satisfacción por Plataforma</h3>
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>NPS</th><th>CSAT</th><th>Recomendaciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>62</td><td>4.5</td><td>38</td></tr>
+                <tr><td>TikTok</td><td>55</td><td>4.2</td><td>29</td></tr>
+                <tr><td>YouTube</td><td>48</td><td>4.0</td><td>21</td></tr>
+              </tbody>
+            </table>
+            <div id="satisfaccionBarApex" class="w-full flex flex-col items-center mb-2" style="min-height: 220px;"></div>
+            <div id="satisfaccionPieApex" class="w-full flex flex-col items-center" style="min-height: 180px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsSatisfaccion = {
+                  chart: { type: 'bar', height: 200, toolbar: { show: false } },
+                  series: [
+                    { name: 'Instagram', data: [62,4.5,38] },
+                    { name: 'TikTok', data: [55,4.2,29] },
+                    { name: 'YouTube', data: [48,4.0,21] }
+                  ],
+                  xaxis: { categories: ['NPS','CSAT','Recomendaciones'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartSatisfaccion = new ApexCharts(document.querySelector('#satisfaccionBarApex'), optionsSatisfaccion);
+                chartSatisfaccion.render();
+                var optionsPie = {
+                  chart: { type: 'pie', height: 160 },
+                  series: [38, 29, 21],
+                  labels: ['Instagram', 'TikTok', 'YouTube'],
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  legend: { labels: { colors: '#fff' } },
+                  dataLabels: { enabled: true }
+                };
+                var chartPie = new ApexCharts(document.querySelector('#satisfaccionPieApex'), optionsPie);
+                chartPie.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleKpi('eficiencia')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Eficiencia</button>
+          <div id="kpi-eficiencia" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <div class="flex items-center mb-2">
+              <h3 class="text-lg font-semibold text-white flex-1">Eficiencia por Plataforma</h3>
+          <!-- Sección de resumen general eliminada de eficiencia -->
+            </div>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Coste/resultado (€)</th><th>Margen (%)</th><th>Tiempo (días)</th><th>ROI (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>2.5</td><td>38</td><td>3.2</td><td>120</td></tr>
+                <tr><td>TikTok</td><td>2.8</td><td>35</td><td>3.5</td><td>110</td></tr>
+                <tr><td>YouTube</td><td>3.1</td><td>32</td><td>3.8</td><td>98</td></tr>
+              </tbody>
+            </table>
+            <div id="eficienciaLineApex" class="w-full flex flex-col items-center mb-2" style="min-height: 220px;"></div>
+            <div id="eficienciaBarApex" class="w-full flex flex-col items-center" style="min-height: 180px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsEficiencia = {
+                  chart: { type: 'line', height: 200, toolbar: { show: false } },
+                  series: [
+                    { name: 'ROI', data: [120, 110, 98] },
+                    { name: 'Margen', data: [38, 35, 32] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa', '#fbbf24'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } }
+                };
+                var chartEficiencia = new ApexCharts(document.querySelector('#eficienciaLineApex'), optionsEficiencia);
+                chartEficiencia.render();
+                var optionsBar = {
+                  chart: { type: 'bar', height: 160, toolbar: { show: false } },
+                  series: [
+                    { name: 'Coste/resultado', data: [2.5, 2.8, 3.1] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartBar = new ApexCharts(document.querySelector('#eficienciaBarApex'), optionsBar);
+                chartBar.render();
+              }, 300);
+            </script>
+          </div>
+        </div>
+    </section>
+    <section id="section-drivers" class="rounded-2xl border border-[#232c41] bg-[#181f32] flex-1 w-full min-h-[calc(100vh-112px)] min-w-0 flex flex-col items-center justify-center pt-0 px-4 pb-4 hidden">
+        <h2 class="text-xl font-bold text-white mb-4">Sección Drivers</h2>
+        <div class="w-full max-w-md space-y-2">
+          <!-- Resumen Drivers -->
+          <button onclick="toggleDriver('resumen')" class="w-full text-center px-4 py-2 bg-sky-200 text-sky-900 font-bold rounded-2xl shadow hover:bg-sky-300 focus:outline-none mb-2">Resumen</button>
+          <div id="driver-resumen" class="hidden bg-sky-200 text-sky-900 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-xl font-bold mb-3">Resumen General de Drivers</h3>
+            <ul class="list-disc pl-5 space-y-2 text-base">
+              <li><b>Conversión:</b> El funnel muestra una caída del 60% entre leads y clientes, siendo la etapa de cierre la más crítica.</li>
+              <li><b>Rendimiento:</b> Instagram destaca en tasa de conversión (12%), TikTok en volumen de leads, y YouTube en retención de usuarios.</li>
+              <li><b>Calidad:</b> El 68% de los leads son cualificados, con un attendance rate del 80% y un pass rate del 65%.</li>
+              <li><b>Producto:</b> El Producto A genera el 55% de las comisiones y tiene la mejor conversión (15%).</li>
+              <li><b>Actividad:</b> Instagram lidera en stories y posts, TikTok en videos, y YouTube en publicaciones largas.</li>
+              <li><b>Engagement:</b> Instagram obtiene más "me gusta" y guardados, TikTok más compartidos, y YouTube más comentarios.</li>
+            </ul>
+          </div>
+          <button onclick="toggleDriver('funnel')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Conversión</button>
+          <div id="driver-funnel" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Conversión</h3>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Etapa</th><th>Leads</th><th>Contactados</th><th>Propuestas</th><th>Clientes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>120</td><td>80</td><td>40</td><td>18</td></tr>
+                <tr><td>TikTok</td><td>150</td><td>90</td><td>35</td><td>15</td></tr>
+                <tr><td>YouTube</td><td>90</td><td>60</td><td>25</td><td>10</td></tr>
+              </tbody>
+            </table>
+            <div id="funnelBarApex" class="w-full flex flex-col items-center" style="min-height: 200px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsFunnel = {
+                  chart: { type: 'bar', height: 180, toolbar: { show: false } },
+                  series: [
+                    { name: 'Instagram', data: [120, 80, 40, 18] },
+                    { name: 'TikTok', data: [150, 90, 35, 15] },
+                    { name: 'YouTube', data: [90, 60, 25, 10] }
+                  ],
+                  xaxis: { categories: ['Leads', 'Contactados', 'Propuestas', 'Clientes'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartFunnel = new ApexCharts(document.querySelector('#funnelBarApex'), optionsFunnel);
+                chartFunnel.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleDriver('rendimientoPlataforma')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Rendimiento</button>
+          <div id="driver-rendimientoPlataforma" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Rendimiento</h3>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Conversión (%)</th><th>Leads</th><th>Retención (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>12</td><td>120</td><td>80</td></tr>
+                <tr><td>TikTok</td><td>9</td><td>150</td><td>65</td></tr>
+                <tr><td>YouTube</td><td>7</td><td>90</td><td>85</td></tr>
+              </tbody>
+            </table>
+            <div id="rendimientoPlataformaBarApex" class="w-full flex flex-col items-center" style="min-height: 200px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsRendimientoPlataforma = {
+                  chart: { type: 'bar', height: 180, toolbar: { show: false } },
+                  series: [
+                    { name: 'Conversión (%)', data: [12, 9, 7] },
+                    { name: 'Retención (%)', data: [80, 65, 85] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartRendimientoPlataforma = new ApexCharts(document.querySelector('#rendimientoPlataformaBarApex'), optionsRendimientoPlataforma);
+                chartRendimientoPlataforma.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleDriver('calidad')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Calidad</button>
+          <div id="driver-calidad" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Calidad</h3>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Leads cualificados (%)</th><th>Attendance rate (%)</th><th>Pass rate (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>70</td><td>82</td><td>68</td></tr>
+                <tr><td>TikTok</td><td>65</td><td>78</td><td>62</td></tr>
+                <tr><td>YouTube</td><td>69</td><td>80</td><td>65</td></tr>
+              </tbody>
+            </table>
+            <div id="calidadBarApex" class="w-full flex flex-col items-center" style="min-height: 200px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsCalidad = {
+                  chart: { type: 'bar', height: 180, toolbar: { show: false } },
+                  series: [
+                    { name: 'Leads cualificados (%)', data: [70, 65, 69] },
+                    { name: 'Attendance rate (%)', data: [82, 78, 80] },
+                    { name: 'Pass rate (%)', data: [68, 62, 65] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartCalidad = new ApexCharts(document.querySelector('#calidadBarApex'), optionsCalidad);
+                chartCalidad.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleDriver('rendimientoProducto')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Producto</button>
+          <div id="driver-rendimientoProducto" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Producto</h3>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Producto</th><th>Comisiones (€)</th><th>Conversión (%)</th><th>Leads</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Producto A</td><td>320</td><td>15</td><td>80</td></tr>
+                <tr><td>Producto B</td><td>180</td><td>10</td><td>60</td></tr>
+                <tr><td>Producto C</td><td>80</td><td>7</td><td>40</td></tr>
+              </tbody>
+            </table>
+            <div id="productoBarApex" class="w-full flex flex-col items-center" style="min-height: 200px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsProducto = {
+                  chart: { type: 'bar', height: 180, toolbar: { show: false } },
+                  series: [
+                    { name: 'Comisiones (€)', data: [320, 180, 80] },
+                    { name: 'Conversión (%)', data: [15, 10, 7] }
+                  ],
+                  xaxis: { categories: ['Curso de Marketing Digital', 'Suscripción Premium', 'Webinar de Estrategia'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartProducto = new ApexCharts(document.querySelector('#productoBarApex'), optionsProducto);
+                chartProducto.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleDriver('actividad')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Actividad</button>
+          <div id="driver-actividad" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Actividad</h3>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Posts</th><th>Stories</th><th>Reels/Videos</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>22</td><td>35</td><td>12</td></tr>
+                <tr><td>TikTok</td><td>10</td><td>0</td><td>28</td></tr>
+                <tr><td>YouTube</td><td>6</td><td>0</td><td>18</td></tr>
+              </tbody>
+            </table>
+            <div id="actividadBarApex" class="w-full flex flex-col items-center" style="min-height: 200px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsActividad = {
+                  chart: { type: 'bar', height: 180, toolbar: { show: false } },
+                  series: [
+                    { name: 'Posts', data: [22, 10, 6] },
+                    { name: 'Stories', data: [35, 0, 0] },
+                    { name: 'Reels/Videos', data: [12, 28, 18] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartActividad = new ApexCharts(document.querySelector('#actividadBarApex'), optionsActividad);
+                chartActividad.render();
+              }, 300);
+            </script>
+          </div>
+
+          <button onclick="toggleDriver('engagement')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Engagement</button>
+          <div id="driver-engagement" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Engagement</h3>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Me gusta</th><th>Comentarios</th><th>Compartidos</th><th>Guardados</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>420</td><td>110</td><td>80</td><td>150</td></tr>
+                <tr><td>TikTok</td><td>310</td><td>60</td><td>120</td><td>70</td></tr>
+                <tr><td>YouTube</td><td>180</td><td>90</td><td>40</td><td>30</td></tr>
+              </tbody>
+            </table>
+            <div id="engagementBarDriversApex" class="w-full flex flex-col items-center" style="min-height: 200px;"></div>
+            <script>
+              setTimeout(() => {
+                var optionsEngagementDrivers = {
+                  chart: { type: 'bar', height: 180, toolbar: { show: false } },
+                  series: [
+                    { name: 'Me gusta', data: [420, 310, 180] },
+                    { name: 'Comentarios', data: [110, 60, 90] },
+                    { name: 'Compartidos', data: [80, 120, 40] },
+                    { name: 'Guardados', data: [150, 70, 30] }
+                  ],
+                  xaxis: { categories: ['Instagram', 'TikTok', 'YouTube'], labels: { style: { colors: '#fff' } } },
+                  yaxis: { labels: { style: { colors: '#fff' } } },
+                  colors: ['#60a5fa','#fbbf24','#a78bfa','#34d399'],
+                  dataLabels: { enabled: true },
+                  grid: { borderColor: '#232c41' },
+                  legend: { labels: { colors: '#fff' } },
+                  plotOptions: { bar: { borderRadius: 6, columnWidth: '40%' } }
+                };
+                var chartEngagementDrivers = new ApexCharts(document.querySelector('#engagementBarDriversApex'), optionsEngagementDrivers);
+                chartEngagementDrivers.render();
+              }, 300);
+            </script>
+          </div>
+        </div>
+    </section>
+    <section id="section-operacionales" class="rounded-2xl border border-[#232c41] bg-[#181f32] flex-1 w-full min-h-[calc(100vh-112px)] min-w-0 flex flex-col items-center justify-center pt-0 px-4 pb-4 hidden">
+        <h2 class="text-xl font-bold text-white mb-4">Sección D.Operacionales</h2>
+        <div class="w-full max-w-md space-y-2">
+          <!-- Resumen D.Operacionales -->
+          <button onclick="toggleOperacionales('resumen')" class="w-full text-center px-4 py-2 bg-sky-200 text-sky-900 font-bold rounded-2xl shadow hover:bg-sky-300 focus:outline-none mb-2">Resumen</button>
+          <div id="operacionales-resumen" class="hidden bg-sky-200 text-sky-900 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-xl font-bold mb-3">Resumen Operacional</h3>
+            <ul class="list-disc pl-5 space-y-2 text-base">
+              <li><b>Productos:</b> El Curso de Marketing Digital lidera en ROI y conversiones, seguido por la Suscripción Premium. El Webinar de Estrategia muestra potencial de mejora.</li>
+              <li><b>Plataformas:</b> Instagram destaca en engagement, TikTok en alcance y YouTube en conversión.</li>
+              <li><b>Campañas:</b> Las campañas de influencers y webinars han generado los mejores resultados en leads y registros.</li>
+              <li><b>Alertas:</b> Se detectaron caídas y picos en la conversión, así como anomalías en el engagement de TikTok.</li>
+              <li><b>Oportunidades:</b> Mejorar la conversión de la Suscripción Premium y el engagement en TikTok.</li>
+            </ul>
+          </div>
+          <!-- Tabla de Productos -->
+          <button onclick="toggleOperacionales('productos')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Tabla de Productos</button>
+          <div id="operacionales-productos" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Análisis de Productos</h3>
+            <p class="mb-3">Esta tabla compara el precio, las comisiones generadas, conversiones y el ROI de cada producto. Permite identificar cuáles son los productos más rentables y con mejor desempeño operativo.</p>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Producto</th><th>Precio (€)</th><th>Comisiones (€)</th><th>Conversiones</th><th>ROI (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Curso de Marketing Digital</td><td>49</td><td>320</td><td>80</td><td>155</td></tr>
+                <tr><td>Suscripción Premium</td><td>99</td><td>180</td><td>60</td><td>120</td></tr>
+                <tr><td>Webinar de Estrategia</td><td>29</td><td>80</td><td>40</td><td>95</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Tabla de Plataformas -->
+          <button onclick="toggleOperacionales('plataformas')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Tabla de Plataformas</button>
+          <div id="operacionales-plataformas" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Comparativa de Plataformas</h3>
+            <p class="mb-3">Aquí se muestra el alcance, engagement, conversiones y la mejor plataforma para cada métrica clave. Facilita la toma de decisiones sobre dónde enfocar los esfuerzos de marketing y ventas.</p>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Plataforma</th><th>Alcance</th><th>Engagement (%)</th><th>Conversiones</th><th>Mejor Métrica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Instagram</td><td>12,000</td><td>4.2</td><td>18</td><td>Engagement</td></tr>
+                <tr><td>TikTok</td><td>9,500</td><td>3.8</td><td>13</td><td>Alcance</td></tr>
+                <tr><td>YouTube</td><td>7,800</td><td>2.9</td><td>9</td><td>Conversión</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Tabla de Campañas -->
+          <button onclick="toggleOperacionales('campanas')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Tabla de Campañas</button>
+          <div id="operacionales-campanas" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Resultados de Campañas</h3>
+            <p class="mb-3">Esta tabla resume las campañas ejecutadas, los productos promocionados, fechas, resultados y el rendimiento de cada una. Permite analizar qué campañas han sido más efectivas y en qué periodos.</p>
+            <table class="w-full text-sm mb-4">
+              <thead>
+                <tr class="text-gray-400">
+                  <th>Campaña</th><th>Fechas</th><th>Producto</th><th>Resultados</th><th>Rendimiento</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Influencers Primavera</td><td>01/03-15/03</td><td>Curso de Marketing Digital</td><td>+120 leads</td><td>Alto</td></tr>
+                <tr><td>Premium Summer</td><td>10/06-25/06</td><td>Suscripción Premium</td><td>+60 suscriptores</td><td>Medio</td></tr>
+                <tr><td>Webinar Estrategia</td><td>05/04</td><td>Webinar de Estrategia</td><td>+40 registros</td><td>Alto</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Alertas -->
+          <button onclick="toggleOperacionales('alertas')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Alertas</button>
+          <div id="operacionales-alertas" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Alertas Operacionales</h3>
+            <p class="mb-3">Se detectan caídas fuertes en conversión, picos de conversión y anomalías en el rendimiento. Este apartado ayuda a reaccionar rápidamente ante eventos inesperados y a ajustar la estrategia.</p>
+            <ul class="list-disc pl-5 space-y-2 text-base">
+              <li><b>Alerta:</b> Caída del 30% en la conversión del Webinar de Estrategia durante abril.</li>
+              <li><b>Pico:</b> Conversión récord en el Curso de Marketing Digital tras la campaña de influencers.</li>
+              <li><b>Anomalía:</b> Engagement inusualmente bajo en TikTok durante la semana 12.</li>
+            </ul>
+          </div>
+          <!-- Listados con Filtros -->
+          <button onclick="toggleOperacionales('listados')" class="w-full text-center px-4 py-2 bg-[#232c41] text-white rounded-2xl shadow hover:bg-[#2d3750] focus:outline-none mb-2">Listados y Oportunidades</button>
+          <div id="operacionales-listados" class="hidden bg-[#181f32] text-gray-300 rounded-2xl px-4 py-5 mb-2 w-full max-w-md mx-auto shadow">
+            <h3 class="text-lg font-semibold text-white flex-1 mb-2">Listados y Filtros</h3>
+            <p class="mb-3">Filtra y consulta los “top productos”, “top plataformas”, “top campañas” y detecta oportunidades de mejora. Este apartado permite un análisis dinámico y enfocado en la optimización continua.</p>
+            <ul class="list-disc pl-5 space-y-2 text-base">
+              <li><b>Top productos:</b> Curso de Marketing Digital, Suscripción Premium</li>
+              <li><b>Top plataformas:</b> Instagram, TikTok</li>
+              <li><b>Top campañas:</b> Influencers Primavera, Webinar Estrategia</li>
+              <li><b>Oportunidades de mejora:</b> Mejorar el engagement en TikTok y la conversión de la Suscripción Premium.</li>
+            </ul>
+          </div>
+        </div>
+    </section>
+  </main>
+
+</body>
+<script>
+// ================= FUNCIONES GLOBALES =================
+// Mostrar/ocultar barra inferior según ancho
+function handleBottomNavBar() {
+  const bottomNav = document.getElementById('bottom-navbar');
+  const navTop = document.querySelector('.nav-bottom');
+  if(window.innerWidth <= 500) {
+    bottomNav.classList.remove('hidden');
+    if(navTop) navTop.classList.add('hidden');
+  } else {
+    bottomNav.classList.add('hidden');
+    if(navTop) navTop.classList.remove('hidden');
+  }
+}
+window.addEventListener('resize', handleBottomNavBar);
+window.addEventListener('DOMContentLoaded', handleBottomNavBar);
+
+// Mostrar/ocultar secciones de Drivers
+function toggleDriver(driver) {
+  const ids = ['funnel','rendimientoPlataforma','calidad','rendimientoProducto','actividad','engagement'];
+  ids.forEach(id => {
+    const div = document.getElementById('driver-' + id);
+    if(div && id !== driver) div.classList.add('hidden');
+  });
+  const target = document.getElementById('driver-' + driver);
+  if(target) target.classList.toggle('hidden');
+}
+
+// Mostrar/ocultar secciones de KPI
+function toggleKpi(kpi) {
+  const ids = ['resumen','volumen','ingresos','engagement','retencion','rendimiento','satisfaccion','eficiencia'];
+  ids.forEach(id => {
+    const div = document.getElementById('kpi-' + id);
+    if(div && id !== kpi) div.classList.add('hidden');
+  });
+  const target = document.getElementById('kpi-' + kpi);
+  if(target) target.classList.toggle('hidden');
+}
+
+// Mostrar/ocultar secciones de Operacionales
+function toggleOperacionales(apartado) {
+  const ids = ['resumen','productos','plataformas','campanas','alertas','listados','comentario'];
+  ids.forEach(id => {
+    const div = document.getElementById('operacionales-' + id);
+    if(div && id !== apartado) div.classList.add('hidden');
+  });
+  const target = document.getElementById('operacionales-' + apartado);
+  if(target) target.classList.toggle('hidden');
+}
+
+// Cambiar sección principal (KPI, Drivers, Operacionales)
+function showSection(section) {
+  document.getElementById('section-kpi').classList.add('hidden');
+  document.getElementById('section-drivers').classList.add('hidden');
+  document.getElementById('section-operacionales').classList.add('hidden');
+  document.getElementById('btn-kpi').classList.remove('bg-gray-950/50', 'text-white');
+  document.getElementById('btn-drivers').classList.remove('bg-gray-950/50', 'text-white');
+  document.getElementById('btn-operacionales').classList.remove('bg-gray-950/50', 'text-white');
+  document.getElementById('btn-kpi').classList.add('text-gray-300');
+  document.getElementById('btn-drivers').classList.add('text-gray-300');
+  document.getElementById('btn-operacionales').classList.add('text-gray-300');
+  // Barra inferior
+  document.getElementById('btn-kpi-bottom').setAttribute('aria-current', 'false');
+  document.getElementById('btn-drivers-bottom').setAttribute('aria-current', 'false');
+  document.getElementById('btn-operacionales-bottom').setAttribute('aria-current', 'false');
+  if(section === 'kpi') {
+    document.getElementById('section-kpi').classList.remove('hidden');
+    document.getElementById('btn-kpi').classList.add('bg-gray-950/50', 'text-white');
+    document.getElementById('btn-kpi').classList.remove('text-gray-300');
+    document.getElementById('btn-kpi-bottom').setAttribute('aria-current', 'page');
+  } else if(section === 'drivers') {
+    document.getElementById('section-drivers').classList.remove('hidden');
+    document.getElementById('btn-drivers').classList.add('bg-gray-950/50', 'text-white');
+    document.getElementById('btn-drivers').classList.remove('text-gray-300');
+    document.getElementById('btn-drivers-bottom').setAttribute('aria-current', 'page');
+  } else if(section === 'operacionales') {
+    document.getElementById('section-operacionales').classList.remove('hidden');
+    document.getElementById('btn-operacionales').classList.add('bg-gray-950/50', 'text-white');
+    document.getElementById('btn-operacionales').classList.remove('text-gray-300');
+    document.getElementById('btn-operacionales-bottom').setAttribute('aria-current', 'page');
+  }
+}
+
+// Filtro dinámico para listados
+const filtro = document.getElementById('operacionales-filtro');
+if(filtro) {
+  filtro.addEventListener('change', function() {
+    const lista = document.getElementById('operacionales-lista');
+    if (!lista) return;
+    let html = '';
+    switch(this.value) {
+      case 'productos':
+        html = '<li>Producto A: Mayor ROI y conversiones</li><li>Producto B: Crecimiento estable</li><li>Producto C: Potencial de mejora</li>';
+        break;
+      case 'plataformas':
+        html = '<li>Instagram: Mejor engagement</li><li>TikTok: Mayor alcance</li><li>YouTube: Mejor conversión</li>';
+        break;
+      case 'campanas':
+        html = '<li>Campaña 01/05: Mejor resultado</li><li>Campaña 10/05: Buen rendimiento</li><li>Campaña 15/05: Bajo rendimiento</li>';
+        break;
+      case 'oportunidades':
+        html = '<li>Oportunidad: Mejorar conversión en Producto B</li><li>Oportunidad: Optimizar campañas de Producto C</li>';
+        break;
+    }
+    lista.innerHTML = html;
+  });
+}
+
+// Mostrar KPI por defecto al cargar
+showSection('kpi');
+</script>
+</html>
